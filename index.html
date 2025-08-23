@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colagem - Pilha de Fotos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📸 Criador de Colagem</h1>
+            <p>Arraste e solte suas fotos para criar uma colagem no estilo pilha de fotos</p>
+        </header>
+
+        <div class="controls">
+            <button id="clearBtn" class="btn btn-clear">🗑️ Limpar Tudo</button>
+            <button id="downloadBtn" class="btn btn-download">💾 Baixar Colagem</button>
+            <button id="shuffleBtn" class="btn btn-shuffle">🎲 Embaralhar</button>
+        </div>
+
+        <div class="collage-container" id="collageContainer">
+            <div class="drop-zone-overlay" id="dropZoneOverlay">
+                <div class="drop-zone-content">
+                    <div class="drop-icon">📷</div>
+                    <h3>Arraste suas fotos aqui</h3>
+                    <p>ou clique para selecionar arquivos</p>
+                </div>
+            </div>
+            <canvas id="collageCanvas" style="display: none;"></canvas>
+            <input type="file" id="fileInput" multiple accept="image/*" hidden>
+        </div>
+
+        <div class="instructions">
+            <h3>Como usar:</h3>
+            <ul>
+                <li>📂 Arraste imagens para o container para criar a colagem</li>
+                <li>🎨 As fotos serão organizadas automaticamente em estilo pilha</li>
+                <li>🖱️ Clique e arraste as fotos para reposicioná-las</li>
+                <li>🔍 Mantenha clicado em uma foto para redimensionar (gangorra)</li>
+                <li>🔄 Clique em "Embaralhar" para reorganizar as fotos</li>
+                <li>💾 Use "Baixar Colagem" para salvar o resultado</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
