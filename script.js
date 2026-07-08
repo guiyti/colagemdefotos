@@ -47,6 +47,11 @@ class CollageCreator {
         this.shuffleBtn = document.getElementById('shuffleBtn');
         this.canvas = document.getElementById('collageCanvas');
         this.ctx = this.canvas.getContext('2d');
+
+        // Modal elements
+        this.qualityModal = document.getElementById('qualityModal');
+        this.closeModalBtn = document.getElementById('closeModalBtn');
+        this.qualityBtns = document.querySelectorAll('.btn-quality');
     }
 
     setupEventListeners() {
@@ -66,8 +71,25 @@ class CollageCreator {
 
         // Control buttons
         this.clearBtn.addEventListener('click', this.clearCollage.bind(this));
-        this.downloadBtn.addEventListener('click', this.downloadCollage.bind(this));
+        this.downloadBtn.addEventListener('click', this.openDownloadModal.bind(this));
         this.shuffleBtn.addEventListener('click', this.shufflePhotos.bind(this));
+
+        // Modal events
+        this.closeModalBtn.addEventListener('click', this.closeDownloadModal.bind(this));
+        this.qualityBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const scale = parseInt(e.target.dataset.quality);
+                this.closeDownloadModal();
+                this.downloadCollage(scale);
+            });
+        });
+
+        // Close modal when clicking outside
+        this.qualityModal.addEventListener('click', (e) => {
+            if (e.target === this.qualityModal) {
+                this.closeDownloadModal();
+            }
+        });
 
         // Mouse events for photo dragging and resizing
         this.collageContainer.addEventListener('mousedown', this.handleMouseDown.bind(this));
@@ -625,15 +647,26 @@ class CollageCreator {
         }
     }
 
-    async downloadCollage() {
+    openDownloadModal() {
         if (this.photos.length === 0) {
             alert('Adicione algumas fotos antes de baixar a colagem!');
             return;
         }
+        this.qualityModal.classList.remove('hidden');
+    }
+
+    closeDownloadModal() {
+        this.qualityModal.classList.add('hidden');
+    }
+
+    async downloadCollage(scale = 1) {
+        if (this.photos.length === 0) {
+            return;
+        }
 
         const containerRect = this.collageContainer.getBoundingClientRect();
-        this.canvas.width = containerRect.width;
-        this.canvas.height = containerRect.height;
+        this.canvas.width = containerRect.width * scale;
+        this.canvas.height = containerRect.height * scale;
 
         // Clear canvas with transparent background
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -643,69 +676,67 @@ class CollageCreator {
 
         // Draw each photo
         for (const photo of sortedPhotos) {
-            await this.drawPhotoOnCanvas(photo);
+            await this.drawPhotoOnCanvas(photo, scale);
         }
 
         // Download the canvas as image
         const link = document.createElement('a');
         link.download = `colagem_${new Date().getTime()}.png`;
-        link.href = this.canvas.toDataURL('image/png');
+        link.href = this.canvas.toDataURL('image/png', 1.0); // Highest quality PNG encoding
         link.click();
     }
 
-    drawPhotoOnCanvas(photoData) {
+    drawPhotoOnCanvas(photoData, scale) {
         return new Promise((resolve) => {
             const img = new Image();
             img.onload = () => {
                 this.ctx.save();
 
-                const x = photoData.x + photoData.width / 2;
-                const y = photoData.y + photoData.height / 2;
+                const x = (photoData.x + photoData.width / 2) * scale;
+                const y = (photoData.y + photoData.height / 2) * scale;
+                const width = photoData.width * scale;
+                const height = photoData.height * scale;
                 
-                // Usa as mesmas configurações do CSS
+                // Usa as mesmas configurações do CSS e aplica a escala
                 const settings = this.polaroidSettings;
-                const borderSize = settings.borderSize;
+                const borderSize = settings.borderSize * scale;
                 const borderSizeDouble = borderSize * 2;
 
                 // Apply rotation
                 this.ctx.translate(x, y);
                 this.ctx.rotate((photoData.rotation * Math.PI) / 180);
 
-                // No CSS: photoData.width/height JÁ INCLUEM a borda
-                // Precisamos desenhar o fundo branco no tamanho total da foto
-                // E a imagem no tamanho interno (descontando a borda)
-
-                // Draw shadow first - usando exatamente os mesmos valores do CSS
+                // Draw shadow first - usando valores escalados
                 this.ctx.save();
                 this.ctx.shadowColor = settings.shadowColor;
-                this.ctx.shadowBlur = settings.shadowBlur;
-                this.ctx.shadowOffsetX = settings.shadowOffsetX;
-                this.ctx.shadowOffsetY = settings.shadowOffsetY;
+                this.ctx.shadowBlur = settings.shadowBlur * scale;
+                this.ctx.shadowOffsetX = settings.shadowOffsetX * scale;
+                this.ctx.shadowOffsetY = settings.shadowOffsetY * scale;
                 this.ctx.fillStyle = settings.borderColor;
                 this.ctx.fillRect(
-                    -photoData.width / 2,
-                    -photoData.height / 2,
-                    photoData.width,
-                    photoData.height
+                    -width / 2,
+                    -height / 2,
+                    width,
+                    height
                 );
                 this.ctx.restore();
 
-                // Draw white border (polaroid effect) - no shadow, mesmo tamanho da foto
+                // Draw white border (polaroid effect)
                 this.ctx.fillStyle = settings.borderColor;
                 this.ctx.fillRect(
-                    -photoData.width / 2,
-                    -photoData.height / 2,
-                    photoData.width,
-                    photoData.height
+                    -width / 2,
+                    -height / 2,
+                    width,
+                    height
                 );
 
-                // Draw the image inside the border - descontando APENAS uma borda de cada lado
+                // Draw the image inside the border
                 this.ctx.drawImage(
                     img,
-                    -photoData.width / 2 + borderSize,
-                    -photoData.height / 2 + borderSize,
-                    photoData.width - borderSizeDouble,
-                    photoData.height - borderSizeDouble
+                    -width / 2 + borderSize,
+                    -height / 2 + borderSize,
+                    width - borderSizeDouble,
+                    height - borderSizeDouble
                 );
 
                 this.ctx.restore();
