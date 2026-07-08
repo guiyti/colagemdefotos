@@ -42,6 +42,20 @@
                 <li>💾 Use "Baixar Colagem" para salvar o resultado</li>
             </ul>
         </div>
+
+        <!-- Modal de Qualidade de Download -->
+        <div id="qualityModal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Selecione a Qualidade</h2>
+                <p>Escolha a qualidade da imagem para baixar:</p>
+                <div class="quality-options">
+                    <button class="btn btn-quality" data-quality="1">Mínima</button>
+                    <button class="btn btn-quality" data-quality="2">Padrão</button>
+                    <button class="btn btn-quality" data-quality="4">Máxima</button>
+                </div>
+                <button id="closeModalBtn" class="btn btn-cancel">Cancelar</button>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
