@@ -10,8 +10,6 @@ class CollageCreator {
         this.longPressTimer = null;
         this.longPressDelay = 300; // ms para considerar um clique longo
         this.currentZIndex = 100; // Base z-index for photos
-        this.clickStartTime = 0;
-        this.hasMoved = false;
         this.init();
     }
 
@@ -377,13 +375,11 @@ class CollageCreator {
         const photoData = this.photos.find(p => p.id == photoElement.dataset.id);
         if (!photoData) return;
 
+        this.bringToFront(photoData);
         const rect = photoElement.getBoundingClientRect();
-        const containerRect = this.collageContainer.getBoundingClientRect();
         
         this.dragOffset.x = e.clientX - rect.left;
         this.dragOffset.y = e.clientY - rect.top;
-        this.clickStartTime = Date.now();
-        this.hasMoved = false;
 
         // Start long press timer for resizing
         this.longPressTimer = setTimeout(() => {
@@ -392,7 +388,6 @@ class CollageCreator {
 
         // Prepare for potential drag
         this.draggedPhoto = photoData;
-        photoElement.style.zIndex = '1001';
     }
 
     handleMouseMove(e) {
@@ -402,9 +397,6 @@ class CollageCreator {
         }
 
         if (!this.draggedPhoto) return;
-
-        // Mark that mouse has moved
-        this.hasMoved = true;
 
         // Cancel long press if mouse moves (it's a drag, not a hold)
         if (this.longPressTimer) {
@@ -448,19 +440,10 @@ class CollageCreator {
             return;
         }
 
-        // Handle simple click vs drag
         if (this.draggedPhoto) {
-            const clickDuration = Date.now() - this.clickStartTime;
             const photoElement = this.collageContainer.querySelector(`[data-id="${this.draggedPhoto.id}"]`);
-            
-            // If it was a simple click (short duration and no movement)
-            if (clickDuration < this.longPressDelay && !this.hasMoved) {
-                this.bringToFront(this.draggedPhoto);
-            }
-            
             if (photoElement) {
                 photoElement.classList.remove('dragging');
-                // Don't reset z-index here, let the photo keep its new position
             }
             this.draggedPhoto = null;
         }
@@ -538,7 +521,6 @@ class CollageCreator {
             const photoElement = this.collageContainer.querySelector(`[data-id="${this.resizingPhoto.id}"]`);
             if (photoElement) {
                 photoElement.classList.remove('resizing');
-                photoElement.style.zIndex = '';
             }
             this.resizingPhoto = null;
         }
